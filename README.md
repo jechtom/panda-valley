@@ -45,7 +45,7 @@ empty to turn analytics and the banner off.
 | `game/js/models.js` | procedural 3D models |
 | `game/js/view.js` | rendering, animation, light, camera, photos |
 | `game/js/feed.js` | Pandagram, the visitors' photo feed |
-| `game/js/sound.js` | synthesised ambience, effects and music |
+| `game/js/sound.js` | synthesised ambience and effects |
 | `game/js/ui.js` | panels, building, input |
 | `game/js/consent.js` | cookie consent and analytics |
 | `game/js/i18n.js`, `lang.js` | translation engine and dictionary |

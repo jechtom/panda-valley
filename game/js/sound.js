@@ -1,7 +1,6 @@
 // Sound of the valley. Nothing is downloaded, everything is synthesised live: water, rain, birds and crickets,
-// plus a short plucked melody now and then. Controls sound like things in the game (wood, bamboo), not like notifications.
+// but no background music. Controls sound like things in the game (wood, bamboo), not like notifications.
 const SCALE = [146.83, 164.81, 196, 220, 246.94, 293.66, 329.63, 392, 440, 493.88]; // D E G A B
-const PHRASES = [[4, 5, 7, 5, 3], [7, 6, 5, 3, 5], [2, 3, 5, 6, 5, 3], [5, 7, 8, 7], [0, 3, 5, 4, 3], [8, 7, 5, 6, 3, 2], [3, 5, 3, 1]];
 function makeSound(ac) {
   const rate = ac.sampleRate, R = (a, b) => a + Math.random() * (b - a);
   const gain = (v, to) => { const g = ac.createGain(); g.gain.value = v; if (to) g.connect(to); return g; };
@@ -45,10 +44,9 @@ function makeSound(ac) {
     pet: t => { const to = filt('lowpass', 720, .6, bus(0, .25)); for (const [d, f, L] of [[0, 235, .2], [.27, 262, .34]]) { const o = tone(t + d, f, .3, L, to, .05, 'triangle'); o.frequency.linearRampToValueAtTime(f * 1.16, t + d + L * .4); o.frequency.linearRampToValueAtTime(f * .96, t + d + L); } },
     sweep: t => { wood(t, 392, .13, .12); wood(t + .09, 523.25, .11, .16); },
   };
-  let nextBird = 0, nextNight = 0, nextTune = 0, last = {};
-  const melody = (t, nt) => { let q = t; const P = PHRASES[Math.floor(R(0, PHRASES.length))]; P.forEach((i, n) => { koto(q, SCALE[i], (nt ? .13 : .17) * R(.95, 1.25), R(-.25, .25)); if (!n || n === P.length - 1) koto(q + .02, SCALE[i > 4 ? i - 5 : i], .1, 0); q += R(.42, .56) * (nt ? 1.5 : 1.15) * (n % 3 === 2 ? 1.6 : 1); }); return q; };
+  let nextBird = 0, nextNight = 0, last = {};
   return {
-    master, FXS, melody,
+    master, FXS,
     play(k, t = ac.currentTime + .005) { const f = FXS[k]; if (!f || t - (last[k] ?? -9) < (k === 'win' ? 2.5 : .09)) return; last[k] = t; f(t); },
     // e: night, winter, spring, rain (0/1), water (0–1)
     ambient(e, t = ac.currentTime) {
@@ -57,7 +55,6 @@ function makeSound(ac) {
       if (e.water > .3 && Math.random() < .3) drop(t + R(0, .4), .025 * e.water, bus(R(-.4, .4), .3));
       if (!e.night && t > nextBird) { if (nextBird && !e.rain) { const T = bird[Math.floor(R(0, 3))], v = R(.012, .03), o = bus(R(-.8, .8), .8); T(t + .02, v, o); if (Math.random() < .35) T(t + R(.9, 1.6), v * .7, bus(R(-.8, .8), 1)); } nextBird = t + R(3, 10) * (e.winter ? 3 : e.spring ? .7 : 1); }
       if (e.night && t > nextNight) { if (nextNight && !e.rain) { if (Math.random() < .1) owl(t + .02, .05, bus(R(-.7, .7), 1)); else if (!e.winter) cricket(t + .02, R(.005, .012), bus(R(-.8, .8), .3)); } nextNight = t + R(1.5, 4.5); }
-      if (!nextTune) nextTune = t + 6; if (t > nextTune) nextTune = melody(t + .05, e.night) + R(16, 38);
     },
   };
 }
