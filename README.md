@@ -9,6 +9,13 @@ changed in the game under **Settings** (the gear icon).
 
 **Play:** https://jechtom.github.io/panda-valley/
 
+![Pandas, homes and a playground in the spring valley](screenshot/spring-valley.jpg)
+
+| | |
+|---|---|
+| ![Pandas playing on the slide, swing and by the pond in summer](screenshot/summer-playground.jpg) | ![Pandas playing on a stone path in autumn](screenshot/autumn-play.jpg) |
+| ![Pandas gathered under lanterns at the night festival](screenshot/lantern-festival.jpg) | ![Four pandas soaking in the hot springs in winter](screenshot/winter-hot-springs.jpg) |
+
 ## Run it locally
 
 The game is a static site with no build step and no server code:

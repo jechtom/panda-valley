@@ -134,7 +134,9 @@ function pandaGeos(p) {
 const stickGeo = new G().bar([-.34, 0, 0], [.34, 0, 0], .022, '#7fa83f').add(new THREE.ConeGeometry(.05, .24, 4), '#5f9a3a', { at: [.42, .06, 0], r: [0, 0, -1.1], s: [1, 1, .3] })
   .add(new THREE.ConeGeometry(.05, .24, 4), '#74b044', { at: [.4, -.05, .03], r: [0, 0, -2], s: [1, 1, .3] }).add(new THREE.ConeGeometry(.045, .2, 4), '#74b044', { at: [.28, .09, 0], r: [0, 0, -.4], s: [1, 1, .3] }).done();
 
-const P0 = { y: .5, pitch: 0, roll: 0, hx: 0, hy: 0, hz: 0, hp: 0, a1: 0, a2: 0, l1: 0, l2: 0, az: 0, lz: 0 };
+// how high the rolled-up panda must be in each 1/24 of the somersault for its lowest part to touch the grass (measured on the model)
+const ROLL = [.44, .51, .61, .71, .78, .79, .81, .82, .84, .82, .73, .61, .44, .46, .49, .57, .64, .67, .67, .62, .55, .52, .49, .46];
+const P0 = { hz2: 0, y: .5, pitch: 0, roll: 0, hx: 0, hy: 0, hz: 0, hp: 0, a1: 0, a2: 0, l1: 0, l2: 0, az: 0, lz: 0 };
 class PandaView {
   constructor(p) {
     this.root = new THREE.Group(); this.b = new THREE.Group(); this.root.add(this.b);
@@ -163,7 +165,10 @@ class PandaView {
     else if (act === 'soak') { T.y = .47 + s(ph * 1.1) * .015; T.pitch = -1.15; T.l1 = T.l2 = -.3; T.lz = .4; T.hx = .95; T.hz = .1 + s(ph * .6) * .1; T.a1 = T.a2 = -.75; T.az = .5; closed = ph % 9 < 6; }
     else if (act === 'swim') { T.y = .22 + s(ph * 2) * .04; T.pitch = -.35; T.hx = .1; T.hz = s(ph * 1.5) * .12; T.a1 = -.9 + s(ph * 6) * .7; T.a2 = -.9 - s(ph * 6) * .7; T.l1 = .6; T.l2 = .6; }
     else if (act === 'fight') { T.y = .6 + Math.abs(s(ph * 4)) * .05; T.pitch = -1.05 + s(ph * 3) * .12; T.l1 = .75; T.l2 = .75; T.hx = .85; T.a1 = -.9 + s(ph * 8) * .6; T.a2 = -.9 - s(ph * 8) * .6; T.az = .15; T.roll = s(ph * 2.5) * .15; }
-    else if (act === 'roll') { const k = (ph * .55) % 1; direct = true; T.pitch = k * Math.PI * 2; T.y = .46; T.a1 = T.a2 = -1; T.l1 = T.l2 = -.9; T.hx = .8; closed = true; }
+    else if (act === 'roll') { // somersault: chin tucked in, and the body is lifted so that the lowest part just touches the grass
+      const k = (ph * .55) % 1, r = k * Math.PI * 2; direct = true; closed = true; T.pitch = r; T.hx = .75; T.hz2 = -.13; T.a1 = T.a2 = -.95; T.l1 = T.l2 = -1.25;
+      const i = Math.floor(k * 24), q = k * 24 - i; T.y = ROLL[i] * (1 - q) + ROLL[(i + 1) % 24] * q;
+    }
     else if (act === 'climb') { T.y = .62; T.pitch = -1.45; T.a1 = -.9 + s(ph * 7) * .5; T.a2 = -.9 - s(ph * 7) * .5; T.l1 = -.2 - s(ph * 7) * .4; T.l2 = -.2 + s(ph * 7) * .4; T.hx = .5; }
     else if (act === 'hop') { const k = ph * 9; T.y = .5; T.pitch = -.12 + s(k) * .22; T.a1 = T.a2 = -.35 + s(k) * .6; T.l1 = T.l2 = .3 - s(k) * .6; T.hx = .1; }
     else if (act === 'belly') { T.y = .36; T.a1 = -1.9; T.a2 = -1.9; T.l1 = 1.4; T.l2 = 1.4; T.az = .4; T.lz = .3; T.hx = -.25; }
@@ -175,7 +180,7 @@ class PandaView {
     for (const q in T) C[q] += (T[q] - C[q]) * k;
     if (direct) { C.pitch = T.pitch; C.y = T.y; }
     this.b.position.y = C.y; this.b.rotation.set(C.pitch, 0, C.roll);
-    this.head.position.y = .12 + C.hp; this.head.rotation.set(C.hx, C.hy, C.hz);
+    this.head.position.y = .12 + C.hp; this.head.position.z = .46 + C.hz2; this.head.rotation.set(C.hx, C.hy, C.hz);
     this.a1.rotation.set(C.a1, 0, -C.az); this.a2.rotation.set(C.a2, 0, C.az); this.l1.rotation.set(C.l1, 0, -C.lz); this.l2.rotation.set(C.l2, 0, C.lz);
     this.blink -= dt; if (this.blink < -.13) this.blink = 1.5 + Math.random() * 4;
     this.head.geometry = closed || this.blink < 0 ? this.g.sleep : this.g.head;
