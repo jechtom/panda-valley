@@ -1,0 +1,12 @@
+server {
+  listen ${PORT};
+  root /usr/share/nginx/html;
+  index index.html;
+  gzip on;
+  gzip_types text/css application/javascript;
+  gzip_min_length 1024;
+  # files are always revalidated, so a new version of the game shows up at once
+  add_header Cache-Control "no-cache";
+  add_header X-Content-Type-Options nosniff;
+  location / { try_files $uri $uri/ =404; }
+}

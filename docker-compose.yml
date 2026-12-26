@@ -1,0 +1,6 @@
+services:
+  panda-valley:
+    build: .
+    image: panda-valley
+    ports: ["8080:8080"]
+    restart: unless-stopped

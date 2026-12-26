@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Pandí údolí</title>
+<meta name="claude:search" content="A panda sanctuary building and life simulation game in 3D, seen from above. The player builds dens, bamboo groves, toys and lookouts, cares for each panda's needs, breeds cubs with inherited fur and traits, manages money and seasons, reads visitors' photo posts and finally releases pandas to the mountains. Playable in Czech, English, Japanese and Simplified Chinese. Similar to The Sims or Zoo Tycoon, playable by touch on a phone.">
+<link rel="stylesheet" href="lib/font.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="world" aria-label="Herní údolí s pandami"></canvas>
+
+<header id="hud">
+  <div class="pills">
+    <button id="money" class="pill" aria-label="Peníze a provoz"><i class="yen">¥</i><b></b></button>
+    <button id="repu" class="pill" aria-label="Pověst stanice"><i data-i="star"></i><b></b></button>
+    <button id="mood" class="pill" aria-label="Spokojenost pand"><i data-i="heart"></i><b></b></button>
+  </div>
+  <div class="clock"><span id="date"></span><div id="speed" role="group" aria-label="Rychlost času"></div></div>
+  <button id="gear" class="pill" aria-label="Nastavení"><i data-i="gear"></i></button>
+</header>
+<button id="goal"><i data-i="flag"></i><span></span></button>
+<div id="toasts" aria-live="polite"></div>
+
+<div id="place" hidden></div>
+<section id="sheet" aria-live="off"></section>
+<nav id="dock">
+  <button data-s="build"><i data-i="hammer"></i>Stavět</button>
+  <button data-s="pandas"><i data-i="panda"></i>Pandy</button>
+  <button data-s="feed"><i data-i="camera"></i>Pandagram<b id="unread" hidden aria-label="nepřečtené příspěvky"></b></button>
+  <button data-s="goals"><i data-i="flag"></i>Příběh</button>
+  <button data-s="station"><i data-i="book"></i>Stanice</button>
+</nav>
+<div id="modal" hidden></div>
+<div id="consent" role="region" aria-label="Cookies" hidden></div>
+<div id="boot"><h1>Pandí údolí</h1><p id="bootmsg">Pandy se probouzejí…</p></div>
+
+<script src="lib/three.min.js"></script>
+<script src="js/lang.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/data.js"></script>
+<script src="js/models.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/feed.js"></script>
+<script src="js/view.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/consent.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
