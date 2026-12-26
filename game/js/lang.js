@@ -1042,4 +1042,5 @@ const DICT = [
   ["Zapnutý", "On", "オン", "开"],
   ["Vypnutý", "Off", "オフ", "关"],
   ["Hra", "Game", "ゲーム", "游戏"],
+  ["Zdrojový kód:", "Source code:", "ソースコード：", "源代码："],
 ];

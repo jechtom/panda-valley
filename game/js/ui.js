@@ -123,7 +123,7 @@ const SHARE = [['Facebook', (u, t) => 'https://www.facebook.com/sharer/sharer.ph
 const langBar = () => `<div class="seg lang">${LANGS.map(([k, n]) => `<button data-a="lang" data-v="${k}" lang="${k}" class="${k === LANG ? 'on' : ''}">${n}</button>`).join('')}</div>`;
 function aboutPanel() {
   const u = encodeURIComponent(shareUrl()), t = encodeURIComponent(shareText());
-  return head('O hře') + `<div class="body about"><h3>Pandí údolí</h3><p>Hra o stavění a péči o pandy.</p><p class="mute">Verze ${VERSION}</p><p>Autor: <a href="https://github.com/jechtom" target="_blank" rel="noopener">github.com/jechtom</a></p><p>Vibe kódováno s Claude Code.</p><h3>Sdílet hru</h3><div class="btns">${navigator.share ? `<button class="btn p" data-a="nshare">Sdílet z telefonu</button>` : ''}<button class="btn j" data-a="copy">Kopírovat odkaz</button>${SHARE.map(([n, f]) => `<a class="btn" href="${esc(f(u, t))}" target="_blank" rel="noopener">${n}</a>`).join('')}</div></div>`;
+  return head('O hře') + `<div class="body about"><h3>Pandí údolí</h3><p>Hra o stavění a péči o pandy.</p><p class="mute">Verze ${VERSION}</p><p>Autor: <a href="https://github.com/jechtom" target="_blank" rel="noopener">github.com/jechtom</a></p><p>Zdrojový kód: <a href="https://github.com/jechtom/panda-valley" target="_blank" rel="noopener">jechtom/panda-valley</a></p><p>Vibe kódováno s Claude Code.</p><h3>Sdílet hru</h3><div class="btns">${navigator.share ? `<button class="btn p" data-a="nshare">Sdílet z telefonu</button>` : ''}<button class="btn j" data-a="copy">Kopírovat odkaz</button>${SHARE.map(([n, f]) => `<a class="btn" href="${esc(f(u, t))}" target="_blank" rel="noopener">${n}</a>`).join('')}</div></div>`;
 }
 
 /* ---------- diary ---------- */
