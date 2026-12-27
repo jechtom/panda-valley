@@ -7,7 +7,7 @@ if (!LANGS.some(l => l[0] === LANG)) { const n = (navigator.language || 'cs').sl
 let exact = null, pats = null, cache = new Map();
 const missing = new Set(); // for tests: Czech texts that have no translation
 function loadDict() {
-  exact = new Map(); pats = []; cache.clear(); if (LANG === 'cs' || typeof DICT === 'undefined') return; const c = LANGS.findIndex(l => l[0] === LANG);
+  exact = new Map(); pats = []; cache.clear(); done.clear(); if (LANG === 'cs' || typeof DICT === 'undefined') return; const c = LANGS.findIndex(l => l[0] === LANG);
   for (const r of DICT) if (/%[sd]/.test(r[0])) pats.push([new RegExp('^' + r[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/%s/g, '((?:(?![.!?…] \\p{Lu})[^\\n])+?)').replace(/%d/g, '([-\\d.,\\s\u00a0]*\\d)') + '$', 'u'), r[c], r[0].replace(/%[sd]/g, '').length]); else exact.set(r[0], r[c]);
   pats.sort((a, b) => b[2] - a[2]);
 }
@@ -21,14 +21,17 @@ function look(s) {
   if (P.length > 1) return P.map((x, i) => i % 2 ? gap(x) : tr(x)).join('');
   const C = s.split(', '); if (C.length > 1) return C.map(tr).join(LANG === 'en' ? ', ' : '、');
 }
+// Finished texts often pass through trH once more. Remember them, or the English article “a” gets taken for the Czech “a” (= and).
+const done = new Set(), plain = s => s.trim().replace(/\u00a0/g, ' ').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+function finished(r) { if (LANG === 'en' && / a /.test(r)) { if (done.size > 5000) done.clear(); const c = plain(r); done.add(c); for (const x of c.split(/(?<=[.!?…“”])\s+/u)) done.add(x); } return r; }
 function tr(s) {
-  if (LANG === 'cs' || !s || !/\p{L}/u.test(s)) return s; let r = cache.get(s); if (r !== undefined) return r; const a = s.match(/^\s*/)[0], b = s.match(/\s*$/)[0], c = s.trim().replace(/\u00a0/g, ' ');
-  r = look(c); if (r === undefined) { if (cz.test(c)) missing.add(c); r = c; } r = a + r + b; if (cache.size > 5000) cache.clear(); cache.set(s, r); return r;
+  if (LANG === 'cs' || !s || !/\p{L}/u.test(s)) return s; let r = cache.get(s); if (r !== undefined) return r; if (LANG === 'en' && done.has(plain(s)) && !exact.has(s.trim())) return s; const a = s.match(/^\s*/)[0], b = s.match(/\s*$/)[0], c = s.trim().replace(/\u00a0/g, ' ');
+  r = look(c); if (r === undefined) { if (cz.test(c)) missing.add(c); r = c; } r = a + r + b; if (cache.size > 5000) cache.clear(); cache.set(s, r); return r === s ? r : finished(r);
 }
 // Translates texts and labels in finished HTML; leaves tags and field values alone
 const trH = h => LANG === 'cs' ? h : h.replace(/(<[^>]*>)|([^<]+)/g, (_, tag, tx) => tag ? tag.replace(/(aria-label|alt|title)="([^"]+)"/g, (_, k, v) => `${k}="${tr(v)}"`) : tr(tx));
 // Template with named values ({n}); {a|b} picks the Czech form by the panda's sex
-const fillT = (s, x = {}, f = 0) => tr(s).replace(/\{([^{}|]*)\|([^{}]*)\}/g, (_, a, b) => f ? b : a).replace(/\{(\w+)\}/g, (_, k) => x[k] ?? '');
+const fillT = (s, x = {}, f = 0) => finished(tr(s).replace(/\{([^{}|]*)\|([^{}]*)\}/g, (_, a, b) => f ? b : a).replace(/\{(\w+)\}/g, (_, k) => x[k] ?? ''));
 const _t = (s, x = {}) => fillT(s, Object.fromEntries(Object.entries(x).map(([k, v]) => [k, tr(String(v))])));
 const ORIG = new Map();
 function trStatic() { // texts written directly in index.html
