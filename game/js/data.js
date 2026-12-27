@@ -1,5 +1,5 @@
 // Game data: prices, texts, chapters, events. Difficulty is tuned here.
-const VERSION = '4.4.4', STORY = 6; // game version, number of story chapters
+const VERSION = '4.4.5', STORY = 6; // game version, number of story chapters
 const N = 30, HALF = 15, PARCEL = 10;
 const HOUR = 6;            // real seconds per in-game hour (at 1× speed)
 const SEASON_DAYS = 3, YEAR = 12;
