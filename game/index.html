@@ -53,6 +53,12 @@
 <div id="consent" role="region" aria-label="Cookies" hidden></div>
 <div id="boot"><h1>Pandí údolí</h1><p id="bootmsg">Pandy se probouzejí…</p></div>
 
+<script>
+// If the start fails, say so instead of loading forever.
+{ let first = ''; addEventListener('error', e => { first ||= e.message || ''; });
+  setTimeout(() => { const m = document.getElementById('bootmsg'); if (!m || !first) return; const T = s => typeof tr === 'function' ? tr(s) : s;
+    m.textContent = T(/webgl/i.test(first) ? 'Prohlížeč teď neumí zobrazit 3D grafiku (WebGL). Zavři ostatní karty, restartuj prohlížeč nebo v něm zapni hardwarovou akceleraci.' : 'Hru se nepodařilo spustit. Zkus stránku načíst znovu.') + ' (' + first + ')'; }, 5000); }
+</script>
 <script src="lib/three.min.js"></script>
 <script src="js/lang.js"></script>
 <script src="js/i18n.js"></script>

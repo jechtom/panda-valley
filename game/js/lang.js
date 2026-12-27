@@ -457,6 +457,8 @@ const DICT = [
   ["Den %d, %d pand.", "Day {1}, {2} pandas.", "{1}日目、パンダ{2}頭。", "第{1}天，{2}只熊猫。"],
   ["Pokračovat v ní", "Continue with it", "そちらを続ける", "继续那个存档"],
   ["Zůstat u této hry", "Keep this game", "このゲームを続ける", "保留当前游戏"],
+  ["Prohlížeč teď neumí zobrazit 3D grafiku (WebGL). Zavři ostatní karty, restartuj prohlížeč nebo v něm zapni hardwarovou akceleraci.", "Your browser cannot show 3D graphics (WebGL) right now. Close other tabs, restart the browser or turn on hardware acceleration in it.", "ブラウザで3Dグラフィックス（WebGL）を表示できません。ほかのタブを閉じるか、ブラウザを再起動するか、ハードウェアアクセラレーションを有効にしてください。", "浏览器目前无法显示3D图形（WebGL）。请关闭其他标签页、重启浏览器，或在浏览器中开启硬件加速。"],
+  ["Hru se nepodařilo spustit. Zkus stránku načíst znovu.", "The game could not start. Try reloading the page.", "ゲームを起動できませんでした。ページを再読み込みしてください。", "游戏无法启动。请尝试重新加载页面。"],
   ["Pandy se probouzejí…", "The pandas are waking up…", "パンダたちが目を覚まします…", "熊猫们正在醒来…"],
   ["Stavět", "Build", "建てる", "建造"],
   ["Pandy", "Pandas", "パンダ", "熊猫"],
