@@ -16,7 +16,7 @@ function look(s) {
   let r = exact.get(s); if (r !== undefined) return r; r = exact.get(s[0].toUpperCase() + s.slice(1)); if (r !== undefined) return low1(r);
   const q = s.indexOf(': '); if (q > 0 && exact.has(s.slice(0, q))) return exact.get(s.slice(0, q)) + (LANG === 'en' ? ': ' : '：') + tr(s.slice(q + 2)); // “event: how it turned out”
   const P = s.split(/(?<=[.!?…“])(\s+)(?=[\p{Lu}„])/u), gap = g => g.includes('\n') ? g : LANG === 'en' ? ' ' : '';
-  for (let i = P.length - 2; i > 1; i -= 2) { r = exact.get(P.slice(0, i).join('')); if (r !== undefined) return r + gap(P[i]) + tr(P.slice(i + 1).join('')); }
+  for (let i = P.length - 2; i > 0; i -= 2) { r = exact.get(P.slice(0, i).join('')); if (r !== undefined) return r + gap(P[i]) + tr(P.slice(i + 1).join('')); }
   for (const [re, t] of pats) { const m = re.exec(s); if (m) { r = t.replace(/\{(\d)\}/g, (_, i) => tr(m[i])); return LANG === 'en' && /^\p{Lu}/u.test(s) ? r[0].toUpperCase() + r.slice(1) : r; } }
   if (P.length > 1) return P.map((x, i) => i % 2 ? gap(x) : tr(x)).join('');
   const C = s.split(', '); if (C.length > 1) return C.map(tr).join(LANG === 'en' ? ', ' : '、');
