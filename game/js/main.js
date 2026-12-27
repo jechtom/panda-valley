@@ -11,7 +11,7 @@ async function cloudInit() {
 let busySave = false; async function cloudSave() { if (!cloud || busySave || !S.intro) return; busySave = true; try { await cloud.set({ json: JSON.stringify(S) }); } catch (e) { } busySave = false; }
 let bootSaved = 0;
 function start(data) {
-  let ok = false; try { ok = loadGame(data?.save?.v ? data.save : JSON.parse(localStorage.getItem(KEY) || 'null')); } catch (e) { } bootSaved = ok ? S.saved : 0; if (!ok) newGame(); V.reset(); if (!S.intro) intro(); render(true); $('#boot').classList.add('off'); setTimeout(() => $('#boot').remove(), 900);
+  let ok = false; try { ok = loadGame(data?.save?.v ? data.save : JSON.parse(localStorage.getItem(KEY) || 'null')); } catch (e) { } bootSaved = ok ? S.saved : 0; if (!ok) newGame(); V.reset(); if (!S.intro) intro(); render(true); $('#boot').classList.add('off'); setTimeout(() => $('#boot').remove(), 900); try { sessionStorage.removeItem('udoli-znovu'); } catch (e) { }
   let last = performance.now(), ui = 0, sv = 0, cl = 0;
   const loop = now => {
     requestAnimationFrame(loop); const dt = Math.min(.1, (now - last) / 1000); last = now; let s = paused() ? 0 : dt * speed; const tot = s; while (s > 0) { const k = Math.min(.05, s); step(k); s -= k; if (!$('#modal').hidden) break; }

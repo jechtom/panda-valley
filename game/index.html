@@ -55,7 +55,9 @@
 
 <script>
 // If the start fails, say so instead of loading forever.
-{ let first = ''; addEventListener('error', e => { first ||= e.message || ''; });
+// A lost WebGL context often comes back after a moment, so reload once by itself.
+{ let first = ''; addEventListener('error', e => { if (first) return; first = e.message || '';
+    try { if (/context lost/i.test(first) && !sessionStorage.getItem('udoli-znovu')) { sessionStorage.setItem('udoli-znovu', 1); setTimeout(() => location.reload(), 1500); } } catch (x) { } });
   setTimeout(() => { const m = document.getElementById('bootmsg'); if (!m || !first) return; const T = s => typeof tr === 'function' ? tr(s) : s;
     m.textContent = T(/webgl/i.test(first) ? 'Prohlížeč teď neumí zobrazit 3D grafiku (WebGL). Zavři ostatní karty, restartuj prohlížeč nebo v něm zapni hardwarovou akceleraci.' : 'Hru se nepodařilo spustit. Zkus stránku načíst znovu.') + ' (' + first + ')'; }, 5000); }
 </script>

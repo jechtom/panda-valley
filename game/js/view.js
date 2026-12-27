@@ -10,8 +10,17 @@ const ICONS = { // 24×24, strokes
 };
 CanvasRenderingContext2D.prototype.roundRect ??= function (x, y, w, h, r) { this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); }; // missing in older browsers
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Safari can hand out a WebGL context that is already lost, and three.js crashes on it. Check it first and try again on a fresh canvas with lighter settings.
+function makeRenderer(canvas, o) {
+  for (const x of [o, { ...o, powerPreference: 'default' }, { ...o, powerPreference: 'default', antialias: false }]) {
+    const gl = canvas.getContext('webgl2', { alpha: true, depth: true, stencil: true, premultipliedAlpha: true, preserveDrawingBuffer: false, ...x }); // three.js gets this same context from the canvas
+    if (!gl || !gl.isContextLost() && gl.getShaderPrecisionFormat(gl.VERTEX_SHADER, gl.HIGH_FLOAT)) try { return new THREE.WebGLRenderer({ canvas, ...x }); } catch (e) { if (!gl) throw e; }
+    const c = canvas.cloneNode(); canvas.replaceWith(c); canvas = c;
+  }
+  throw new Error('WebGL context lost');
+}
 const V = (() => {
-  const canvas = document.getElementById('world'), R = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  const R = makeRenderer(document.getElementById('world'), { antialias: true, powerPreference: 'high-performance' }), canvas = R.domElement;
   let dpr = Math.min(devicePixelRatio || 1, 2); R.setPixelRatio(dpr); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 1, 1, 260); scene.fog = new THREE.Fog('#cfe3da', 30, 100); scene.background = new THREE.Color('#cfe3da');
   const sun = new THREE.DirectionalLight('#fff', 3), sky = new THREE.HemisphereLight('#dff', '#785', 2); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .035; scene.add(sun, sun.target, sky);
@@ -140,7 +149,8 @@ const V = (() => {
   function moveGhost() { if (!ghost) return; const g = ghost.g, [w, h] = dims(g.type, g.r), ok = canPlace(g.type, g.i, g.j, g.r, g.id); ghost.m.position.set(g.i + w / 2 - HALF, .04, g.j + h / 2 - HALF); ghost.m.rotation.y = g.r * Math.PI / 2; gfoot.visible = true; gfoot.position.set(ghost.m.position.x, .05, ghost.m.position.z); gfoot.scale.set(w, 1, h); gfoot.material.color.set(ok ? '#5fe08a' : '#ff4d5e'); return ok; }
 
   /* portraits and building icons */
-  const T2 = document.createElement('canvas'), R2 = new THREE.WebGLRenderer({ canvas: T2, antialias: true, alpha: true, preserveDrawingBuffer: true }); R2.setSize(168, 168, false); const s2 = new THREE.Scene(), c2 = new THREE.PerspectiveCamera(24, 1, .1, 60), l2 = new THREE.DirectionalLight('#fff4de', 3); l2.position.set(3, 6, 5); s2.add(l2, new THREE.HemisphereLight('#eef7ff', '#9aa070', 2.1));
+  let R2; try { R2 = makeRenderer(document.createElement('canvas'), { antialias: true, alpha: true, preserveDrawingBuffer: true }); } catch (e) { R2 = { domElement: document.createElement('canvas'), setSize() { }, setClearColor() { }, render() { } }; } const T2 = R2.domElement; // without the second context the game runs, only pictures stay empty
+   R2.setSize(168, 168, false); const s2 = new THREE.Scene(), c2 = new THREE.PerspectiveCamera(24, 1, .1, 60), l2 = new THREE.DirectionalLight('#fff4de', 3); l2.position.set(3, 6, 5); s2.add(l2, new THREE.HemisphereLight('#eef7ff', '#9aa070', 2.1));
   function shot(o, from, at) { const q = [U.uSnow.value, U.uAut.value, U.uNight.value]; U.uSnow.value = U.uAut.value = U.uNight.value = 0; s2.add(o); c2.position.set(...from); c2.lookAt(...at); R2.render(s2, c2); s2.remove(o);[U.uSnow.value, U.uAut.value, U.uNight.value] = q; return T2.toDataURL('image/png'); }
   const thumbs = {}; function thumb(type, lvl = 0, color = 0) { const k = type + lvl + color; return thumbs[k] ??= (() => { const m = makeModel({ type, lvl, color, stock: 12 > 4 && B[type].grow ? 4 : 12 }); m.rotation.y = .5; const bx = new THREE.Box3().setFromObject(m), c = bx.getCenter(new THREE.Vector3()), r = bx.getSize(new THREE.Vector3()).length() * .5; return shot(m, [0, c.y + r * 1.9, r * 3.1], c.toArray()); })(); }
   const faces = {}; function face(p) { const k = p.id + fur(p) + stage(p); return faces[k] ??= (() => { const v = new PandaView(p); for (let i = 0; i < 40; i++) v.pose('sit', 0, .2, { head: [0, .25 - (v.cur.hy || 0) * 0] }); v.head.geometry = v.g.head; v.root.rotation.y = -.35; if (stage(p) !== 'adult') v.head.scale.setScalar(1.2); const u = shot(v.root, [0, 1.55, 3.5], [0, .93, .1]); v.free(); return u; })(); }
