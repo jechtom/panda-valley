@@ -35,8 +35,19 @@ const rename = (p, n) => { n = n.trim().slice(0, 16); if (n) { p.name = n; if (S
 
 /* ---------- panels ---------- */
 function show(s, a = null) { const same = sheet === s && arg === a; if (s === null || (same && s !== 'panda')) { sheet = arg = null; } else { sheet = s; arg = a; } from = null; if (sheet !== 'panda') { V.C.follow = 0; V.select(0); } if (sheet === 'feed' && a !== 'back') openFeed(); if (sheet === 'pandas' && a !== 'back') order = null; if (a === 'back') arg = null; V.signs.visible = sheet === 'build'; render(true); FX.sound('tap'); }
-function openPanda(id, src = null) { from = src; sheet = 'panda'; arg = id; V.select(id); V.C.follow = id; V.C.td = Math.min(V.C.td, 11); V.signs.visible = false; render(true); FX.sound('tap'); }
-UI.sheetH = () => { const e = placing ? $('#place') : $('#sheet'); if (!placing && !sheet || innerWidth > 1100) return 0; return Math.min(innerHeight * .62, innerHeight - e.getBoundingClientRect().top) - 60; };
+function openPanda(id, src = null) { if (sheet !== 'panda') zoom0 = Math.max(V.C.td, zoom0); from = src; sheet = 'panda'; arg = id; V.select(id); V.C.follow = id; V.C.td = Math.min(V.C.td, 11); V.signs.visible = false; render(true); FX.sound('tap'); }
+// How many pixels the camera shifts the scene left and up so that the open panel does not cover what the player looks at. Called every frame.
+let zoom0 = 0; // zoom before a panda was opened, 0 = no panda open
+UI.shift = () => {
+  if (zoom0 && sheet !== 'panda') { V.C.td = Math.max(V.C.td, zoom0); zoom0 = 0; }
+  if (!placing && !sheet) return [0, 0]; const box = (placing ? $('#place') : $('#sheet')).getBoundingClientRect(), top = box.top;
+  if (sheet === 'panda' && box.left > innerWidth * .45) return [(innerWidth - box.left) / 2, innerHeight / 2 - (50 + $('#dock').getBoundingClientRect().top) / 2]; // phone on its side: the panel is on the right, the panda on the left
+  if (sheet === 'panda') { // the panda sits in the middle of the free space between the top bars and the panel
+    const hud = Math.max(0, ...['.pills', '.clock', '#goal'].map(q => $(q).getBoundingClientRect()).filter(r => r.height && r.left < innerWidth / 2 + 70 && r.right > innerWidth / 2 - 70).map(r => r.bottom));
+    return [0, innerHeight / 2 - (Math.min(hud, top) + top) / 2];
+  }
+  return [0, innerWidth > 1100 ? 0 : (Math.min(innerHeight * .62, innerHeight - top) - 60) / 2];
+};
 $('#dock').onclick = e => { const b = e.target.closest('button'); if (b) show(b.dataset.s); };
 // Status icons: the same in the list, detail and family tree
 const BADGE = { female: 'Samice', male: 'Samec', cub: 'Mládě', preg: 'Čeká mládě', cross: 'Nemoc' };
@@ -77,7 +88,7 @@ const awardBox = () => S.award ? `<p class="award">${svg('trophy')}<b>Nejoblíbe
 const furList = () => `<h3 style="margin-top:4px">Barvy srsti</h3><ul class="goals">${Object.entries(FURS).map(([k, f]) => `<li class="${S.furs.includes(k) ? 'ok' : ''}">${f.name}</li>`).join('')}</ul>`;
 let lastHtml = '', lastLang = LANG;
 function render(force) {
-  isDirty = false; hud(); document.querySelectorAll('#dock button').forEach(b => b.classList.toggle('on', b.dataset.s === sheet || (b.dataset.s === 'pandas' && ['panda', 'offers', 'mate', 'tree'].includes(sheet)) || (b.dataset.s === 'goals' && sheet === 'diary'))); const E = $('#sheet'), scr = '.body,.cards,.tabs'; if (scrollKey) SCROLL[scrollKey] = [...E.querySelectorAll(scr)].map(e => [e.scrollTop, e.scrollLeft]); E.classList.toggle('tall', ['tree', 'pandas', 'feed', 'diary', 'about'].includes(sheet));
+  isDirty = false; hud(); document.querySelectorAll('#dock button').forEach(b => b.classList.toggle('on', b.dataset.s === sheet || (b.dataset.s === 'pandas' && ['panda', 'offers', 'mate', 'tree'].includes(sheet)) || (b.dataset.s === 'goals' && sheet === 'diary'))); const E = $('#sheet'), scr = '.body,.cards,.tabs'; if (scrollKey) SCROLL[scrollKey] = [...E.querySelectorAll(scr)].map(e => [e.scrollTop, e.scrollLeft]); document.body.classList.toggle('panda', sheet === 'panda'); E.classList.toggle('tall', ['tree', 'pandas', 'feed', 'diary', 'about'].includes(sheet));
   if (!sheet) { E.classList.remove('open'); lastHtml = scrollKey = ''; return; } if (!force && E.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return live();
   const h = PANEL[sheet](); if (!sheet) return render(); E.classList.add('open'); if (h !== lastHtml || lastLang !== LANG) { lastLang = LANG; E.innerHTML = trH(h); lastHtml = h; const n = $('#pname'); if (n) { const id = arg; n.onchange = () => { const p = panda(id); if (p) rename(p, n.value); }; n.onkeydown = e => e.key === 'Enter' && n.blur(); } }
   const key = sheet === 'build' ? 'build-' + tab : sheet + (['panda', 'mate', 'bld'].includes(sheet) ? arg : ''); E.querySelectorAll(scr).forEach((e, i) => { const o = SCROLL[key]?.[i]; if (o) { e.scrollTop = o[0]; e.scrollLeft = o[1]; } });

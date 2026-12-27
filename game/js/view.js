@@ -120,12 +120,12 @@ const V = (() => {
   }
 
   /* camera */
-  let W = 1, H = 1, pad = 0; function size() { W = innerWidth; H = innerHeight; R.setPixelRatio(dpr); R.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); } addEventListener('resize', size); size();
+  let W = 1, H = 1, pad = 0, padX = 0; function size() { W = innerWidth; H = innerHeight; R.setPixelRatio(dpr); R.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); } addEventListener('resize', size); size();
   const minD = 5.5, maxD = 46;
   function camera(dt) {
     if (C.follow) { const p = panda(C.follow); if (p) { const v = pv.get(p.id); C.tx = v ? v.root.position.x : p.x; C.tz = v ? v.root.position.z : p.z; } else C.follow = 0; }
     C.tx = clamp(C.tx, -15, 15); C.tz = clamp(C.tz, -15, 16); C.td = clamp(C.td, minD, maxD); const k = 1 - Math.exp(-dt * 9); for (const [a, b] of [['x', 'tx'], ['z', 'tz'], ['dist', 'td'], ['yaw', 'tyaw']]) C[a] += (C[b] - C[a]) * k;
-    const f = clamp((C.dist - minD) / 26, 0, 1), pitch = .62 + f * .42, D = C.dist * (cam.aspect < .8 ? 1.18 : 1); cam.position.set(C.x + Math.sin(C.yaw) * Math.cos(pitch) * D, Math.sin(pitch) * D + .4, C.z + Math.cos(C.yaw) * Math.cos(pitch) * D); cam.lookAt(C.x, .5, C.z); const off = UI.sheetH?.() || 0; pad += (off - pad) * k; cam.setViewOffset(W, H, 0, pad / 2, W, H); scene.fog.near = D + 12; scene.fog.far = D + 78;
+    const f = clamp((C.dist - minD) / 26, 0, 1), pitch = .62 + f * .42, D = C.dist * (cam.aspect < .8 ? 1.18 : 1); cam.position.set(C.x + Math.sin(C.yaw) * Math.cos(pitch) * D, Math.sin(pitch) * D + .4, C.z + Math.cos(C.yaw) * Math.cos(pitch) * D); cam.lookAt(C.x, .5, C.z); const [ox, oy] = UI.shift?.() ?? [0, 0]; padX += (ox - padX) * k; pad += (oy - pad) * k; cam.setViewOffset(W, H, padX, pad, W, H); scene.fog.near = D + 12; scene.fog.far = D + 78;
   }
   const ray = new THREE.Raycaster(), v2 = new THREE.Vector2(), pl = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit = new THREE.Vector3();
   const pickXZ = (x, y) => { ray.setFromCamera(v2.set(x / W * 2 - 1, 1 - y / H * 2), cam); return ray.ray.intersectPlane(pl, hit) ? [hit.x, hit.z] : [C.x, C.z]; };
