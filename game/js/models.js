@@ -131,8 +131,12 @@ function pandaGeos(p) {
     .ball(r * .5, '#c98f86', [0, -l - r * .72, .03], { s: [1.1, .35, 1], g: 0, seg: 8 }).done();
   return { body, head: head(false), sleep: head(true), arm: leg(.13, .25), leg: leg(.145, .22) };
 }
-const stickGeo = new G().bar([-.34, 0, 0], [.34, 0, 0], .022, '#7fa83f').add(new THREE.ConeGeometry(.05, .24, 4), '#5f9a3a', { at: [.42, .06, 0], r: [0, 0, -1.1], s: [1, 1, .3] })
-  .add(new THREE.ConeGeometry(.05, .24, 4), '#74b044', { at: [.4, -.05, .03], r: [0, 0, -2], s: [1, 1, .3] }).add(new THREE.ConeGeometry(.045, .2, 4), '#74b044', { at: [.28, .09, 0], r: [0, 0, -.4], s: [1, 1, .3] }).done();
+// A bamboo stalk in two parts: the stem ends at the mouth and gets shorter with every bite, the leaves stay at its far end
+const stemGeo = new G().bar([0, 0, 0], [1, 0, 0], .024, '#7fa83f').bar([.3, 0, 0], [.33, 0, 0], .029, '#a9c96a').bar([.68, 0, 0], [.71, 0, 0], .029, '#a9c96a').done();
+const leavesGeo = new G().add(new THREE.ConeGeometry(.05, .24, 4), '#5f9a3a', { at: [.09, .06, 0], r: [0, 0, -1.1], s: [1, 1, .3] })
+  .add(new THREE.ConeGeometry(.05, .24, 4), '#74b044', { at: [.07, -.05, .03], r: [0, 0, -2], s: [1, 1, .3] }).add(new THREE.ConeGeometry(.045, .2, 4), '#74b044', { at: [-.03, .09, 0], r: [0, 0, -.4], s: [1, 1, .3] }).done();
+const STALK = .46, EAT = { up: .7, bite: .7, n: 6, chew: 1.5 }; EAT.end = EAT.up + EAT.bite * EAT.n; EAT.all = EAT.end + EAT.chew; // one stalk in seconds: pick it up, bite by bite, finish chewing
+const MOUTH = new THREE.Vector3(.035, -.1, .545);
 
 // how high the rolled-up panda must be in each 1/24 of the somersault for its lowest part to touch the grass (measured on the model)
 const ROLL = [.44, .51, .61, .71, .78, .79, .81, .82, .84, .82, .73, .61, .44, .46, .49, .57, .64, .67, .67, .62, .55, .52, .49, .46];
@@ -145,17 +149,23 @@ class PandaView {
     mk(this.g.body, 0, 0, 0); this.head = mk(this.g.head, 0, .12, .46);
     this.a1 = mk(this.g.arm, -.24, -.12, .28); this.a2 = mk(this.g.arm, .24, -.12, .28);
     this.l1 = mk(this.g.leg, -.24, -.13, -.32); this.l2 = mk(this.g.leg, .24, -.13, -.32);
-    this.stick = new THREE.Mesh(stickGeo, MAT.solid); this.stick.visible = false; this.root.add(this.stick);
+    this.stick = new THREE.Group(); this.stem = new THREE.Mesh(stemGeo, MAT.solid); this.leaves = new THREE.Mesh(leavesGeo, MAT.solid); this.stick.add(this.stem, this.leaves); this.stick.visible = false; this.root.add(this.stick); this.bites = 0;
     this.cur = { ...P0 }; this.ph = Math.random() * 9; this.blink = 2;
   }
   // act = pose name, t = time, sp = walking pace
   pose(act, t, dt, o = {}) {
-    const T = { ...P0 }, s = Math.sin, ph = t + this.ph; let direct = false, closed = false, stick = false;
+    const T = { ...P0 }, s = Math.sin, ph = t + this.ph; let direct = false, closed = false, stick = false; if (act !== 'eat') this.e0 = null;
     if (act === 'walk') { const k = ph * 7.5; T.y = .5 + Math.abs(s(k)) * .025; T.a1 = s(k) * .55; T.l2 = s(k) * .5; T.a2 = -s(k) * .55; T.l1 = -s(k) * .5; T.roll = s(k) * .06; T.hz = -s(k) * .05; T.hx = .12; }
     else if (act === 'stand') { T.hx = s(ph * .7) * .12; T.hy = s(ph * .45) * .5; }
     else if (act === 'eat' || act === 'sit' || act === 'munch') {
       T.y = .47; T.pitch = -1.2 + s(ph * .9) * .02; T.l1 = T.l2 = -.33; T.lz = .42; T.hx = 1.05; T.az = -.2; T.a1 = T.a2 = -.3;
-      if (act !== 'sit') { const c = s(ph * 9); stick = act === 'eat'; T.a1 = -.98 + s(ph * 1.6) * .1; T.a2 = -.98 + s(ph * 1.6 + .5) * .1; T.az = -.34; T.hx = 1.12 + c * .045; T.hz = s(ph * 1.3) * .12; }
+      if (act !== 'sit') { T.a1 = -.98 + s(ph * 1.6) * .1; T.a2 = -.98 + s(ph * 1.6 + .5) * .1; T.az = -.34; T.hx = 1.12 + s(ph * 9) * .045; T.hz = s(ph * 1.3) * .12;
+        if (act === 'eat') { // k = seconds since this stalk was picked up, left = how much of it remains
+          this.e0 ??= t; const k = o.eat ?? (t - this.e0) % EAT.all, u = Math.min(1, k / EAT.up), q = Math.max(0, k - EAT.up) / EAT.bite, i = Math.min(EAT.n, Math.floor(q)), f = q - i, snap = i < EAT.n ? Math.min(1, f / .16) : 0;
+          this.left = 1 - Math.min(EAT.n, i + snap) / EAT.n; stick = this.left > .001; this.up = u * u * (3 - 2 * u); if (i < EAT.n && k > EAT.up && i !== this.bi) { this.bi = i; this.bites++; } if (k < EAT.up) this.bi = -1;
+          const hold = stick ? this.up : Math.max(0, 1 - (k - EAT.end) / .5); T.a1 = -.62 + s(ph * 1.6) * .06; T.a2 = .1 - hold * (.8 + (1 - this.left) * .14); T.az = -.3 - (1 - this.left) * .1;
+          T.hx = 1.14 - (1 - this.up) * .1 + (k > EAT.up ? s(k * 13) * .035 : 0) - (stick && k > EAT.up && f < .3 ? s(f / .3 * Math.PI) * .13 : 0); T.hz = .05 + s(ph * 1.3) * .05; T.hy = .1 * hold;
+        } }
       else { T.hy = s(ph * .5) * .55; T.hz = s(ph * .37) * .15; }
     }
     else if (act === 'back' || act === 'juggle') { T.y = .42; T.pitch = -2.95; T.roll = s(ph * 1.8) * .16; T.hx = 1.25; T.lz = .3; T.az = .1; T.l1 = -.3 + s(ph * 5) * .4; T.l2 = -.3 - s(ph * 5) * .4; T.a1 = -.2 + s(ph * 4) * .5; T.a2 = -.2 - s(ph * 4) * .5;
@@ -185,7 +195,11 @@ class PandaView {
     this.blink -= dt; if (this.blink < -.13) this.blink = 1.5 + Math.random() * 4;
     this.head.geometry = closed || this.blink < 0 ? this.g.sleep : this.g.head;
     this.stick.visible = stick;
-    if (stick) { this.stick.position.set(.1 + s(ph * 1.6) * .03, .93 + s(ph * 9) * .012, .52); this.stick.rotation.set(0, .35, .28 + s(ph * 1.6) * .12); }
+    if (stick) { // the bitten end always touches the mouth, wherever the head is right now; the rest points sideways across the left paw
+      this.b.updateMatrix(); this.head.updateMatrix(); this.stick.position.copy(MOUTH).applyMatrix4(this.head.matrix).applyMatrix4(this.b.matrix); const L = STALK * this.left, w = 1 - this.up;
+      this.stick.position.x += .1 * w; this.stick.position.y -= .26 * w; this.stick.position.z += .03 * w; this.stick.rotation.set(0, -.3, -.2 + s(ph * 1.6) * .05 - .25 * w); this.stick.scale.setScalar(Math.min(1, .01 + this.up * 5));
+      this.stem.scale.set(Math.max(.001, L), 1, 1); this.leaves.position.x = L; this.leaves.scale.setScalar(Math.min(1, this.left * EAT.n));
+    }
   }
   free() { Object.values(this.g).forEach(g => g.dispose()); }
 }

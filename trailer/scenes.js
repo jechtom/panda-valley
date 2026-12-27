@@ -69,7 +69,7 @@ const NM = ['Tofu', 'Lotos', 'Mandle', 'Oolong', 'Perla', 'Sezam', 'Kapka', 'Lon
 const start = t => { fresh(t); demolish(S.buildings.find(b => b.type === 'maple')); };
 const SHOTS = {
   hook: { dur: 2, set() { start(at(1, 9.6)); const b = S.pandas[0]; b.x = 1.55; b.z = 1.55; stay(b, 'eat', [2.6, 9]); const m = S.pandas[1]; m.x = 8; m.z = 9; stay(m, 'sit'); },
-    run(t) { cam(1.55, .82, 1.6, lerp(4.5, 4.05, t / 2), .22 + t * .05, .13, { w: 3.7, fov: 32 }); caption(L10('Sedm let tu nikdo nebyl.', 'Abandoned for seven years.'), t, .15); if (Math.abs(t - .3) < .001) snd1('crunch'); } },
+    run(t) { cam(1.55, .82, 1.6, lerp(4.5, 4.05, t / 2), .22 + t * .05, .13, { w: 3.7, fov: 32 }); caption(L10('Sedm let tu nikdo nebyl.', 'Abandoned for seven years.'), t, .15); if (Math.abs(t - .6) < .001) snd1('crunch'); } },
   two: { dur: 2, set() { start(at(1, 10)); const [b, m] = S.pandas; b.x = 1.7; b.z = 1.9; stay(b, 'eat', [2.4, 9]); m.x = -.1; m.z = 3.1; setAct(m, { k: 'roll', pose: 'roll', dur: 99, dir: 1.2 }); },
     run(t) { cam(.6, .5, 1.2, lerp(12, 25, ease(t / 2)), .3 + t * .06, lerp(.42, .62, ease(t / 2)), { w: lerp(9, 17, ease(t / 2)) }); caption(L10('Jen dvě tvrdohlavé pandy.', 'Except for two stubborn pandas.'), t); } },
   build: { dur: 2, set() { document.body.classList.add('side'); start(at(1, 11)); S.money = 3500; S.ch = 0; const [b, m] = S.pandas; b.x = -1.4; b.z = 2.4; stay(b, 'sit', [2, 4]); m.x = -2; m.z = 4; stay(m, 'sit', [2, 4]); startPlace('den'); Object.assign(placing, { i: 15, j: 21 }); V.moveGhost(); },
