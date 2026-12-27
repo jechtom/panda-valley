@@ -58,6 +58,7 @@ empty to turn analytics and the banner off.
 | `game/js/i18n.js`, `lang.js` | translation engine and dictionary |
 | `game/lib/` | Three.js and the Gabarito font, with their licences |
 | `docs/DESIGN.md` | game design |
+| `trailer/` | renders the promo video from the game itself (`node trailer/make.mjs tall en work out.mp4`) |
 
 ### Translations
 
