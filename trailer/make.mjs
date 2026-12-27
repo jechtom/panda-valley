@@ -1,4 +1,4 @@
-// Builds one trailer. Usage: node make.mjs <tall|wide> <cs|en> <work dir> <out.mp4> [fps]   (needs ffmpeg, python3 with numpy, playwright)
+// Builds one trailer. Usage: node make.mjs <tall|wide> <cs|en|ja|zh> <work dir> <out.mp4> [fps]   (needs ffmpeg, python3 with numpy, playwright)
 // Shots already in the work dir are kept, delete their .json to film them again.
 import { spawn } from 'node:child_process'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), [fmt, lang, work, out, fps = '60'] = process.argv.slice(2), dir = path.resolve(work, `${fmt}-${lang}`); fs.mkdirSync(dir, { recursive: true });

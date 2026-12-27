@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "description": "Fonts for the Japanese and Chinese trailer (the game itself uses system fonts for them)",
+  "dependencies": { "@fontsource/m-plus-rounded-1c": "6.0.0", "@fontsource/noto-sans-sc": "6.0.0" }
+}

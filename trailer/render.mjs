@@ -1,9 +1,10 @@
-// Renders trailer shots frame by frame. Usage: node render.mjs <shots|all> <tall|wide> <cs|en> <out dir> [--fps 60] [--stills 0.5,1.5]
+// Renders trailer shots frame by frame. Usage: node render.mjs <shots|all> <tall|wide> <cs|en|ja|zh> <out dir> [--fps 60] [--stills 0.5,1.5]
+// Japanese and Chinese need their fonts first: npm install --prefix trailer
 import { createRequire } from 'node:module'; import { spawn } from 'node:child_process'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const HERE = path.dirname(fileURLToPath(import.meta.url)), GAME = path.join(HERE, '../game'), [names, fmt, lang, dir, ...rest] = process.argv.slice(2);
 const opt = (k, d) => { const i = rest.indexOf('--' + k); return i < 0 ? d : rest[i + 1]; }, fps = +opt('fps', 30), stills = opt('stills', '')?.split(',').filter(Boolean).map(Number);
-const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', woff2: 'font/woff2', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg' };
+const FONT = { ja: 'm-plus-rounded-1c', zh: 'noto-sans-sc' }, MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', woff2: 'font/woff2', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg' };
 fs.mkdirSync(dir, { recursive: true });
 function patch(src, pairs) { for (const [a, b] of pairs) { if (!src.includes(a)) throw new Error('view.js changed, cannot find: ' + a); src = src.replace(a, () => b); } return src; }
 const VIEW = [ // a free camera, full resolution and no automatic quality drop
@@ -17,9 +18,11 @@ const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftsh
 async function open() {
   const page = await br.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: DSF, colorScheme: 'light' });
   page.on('pageerror', e => console.error('ERR', e.message)); page.on('console', m => /error|NOPLACE/.test(m.type() + m.text()) && console.error(m.text()));
-  await page.route('**/*', r => { const u = new URL(r.request().url()); if (u.host !== 'trailer.test') return r.abort(); const f = u.pathname === '/' ? '/index.html' : u.pathname; if (f === '/js/main.js') return r.fulfill({ body: '', contentType: MIME.js }); let b = fs.readFileSync(path.join(GAME, f)); if (f === '/js/view.js') b = patch(b.toString(), VIEW); return r.fulfill({ body: b, contentType: MIME[f.split('.').pop()] }); });
+  await page.route('**/*', r => { const u = new URL(r.request().url()); if (u.host !== 'trailer.test') return r.abort(); if (u.pathname.startsWith('/@fontsource/')) return r.fulfill({ body: fs.readFileSync(path.join(HERE, 'node_modules', u.pathname)), contentType: MIME[u.pathname.split('.').pop()] }); const f = u.pathname === '/' ? '/index.html' : u.pathname; if (f === '/js/main.js') return r.fulfill({ body: '', contentType: MIME.js }); let b = fs.readFileSync(path.join(GAME, f)); if (f === '/js/view.js') b = patch(b.toString(), VIEW); return r.fulfill({ body: b, contentType: MIME[f.split('.').pop()] }); });
   await page.addInitScript(lang => { localStorage.setItem('udoli-jazyk', lang); localStorage.setItem('udoli-souhlas', '0'); window.NOW = 1e5; performance.now = () => window.NOW; let s = 12345; Math.random = () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }, lang);
-  await page.goto('http://trailer.test/'); await page.addScriptTag({ path: path.join(HERE, 'scenes.js') }); await page.evaluate(() => Promise.all([400, 700, 800, 900].map(w => document.fonts.load(w + ' 40px Gabarito', 'Příšerně žluťoučký')))); return page;
+  await page.goto('http://trailer.test/'); await page.addScriptTag({ path: path.join(HERE, 'scenes.js') }); await page.evaluate(() => Promise.all([400, 700, 800, 900].map(w => document.fonts.load(w + ' 40px Gabarito', 'Příšerně žluťoučký'))));
+  if (FONT[lang]) { for (const w of [400, 500, 700, 800, 900]) await page.addStyleTag({ url: `/@fontsource/${FONT[lang]}/${w}.css` }); await page.evaluate(() => Promise.all([...document.fonts].map(f => f.load()))); }
+  return page;
 }
 const first = await open(), all = await first.evaluate(() => Object.keys(SHOTS)); await first.close();
 for (const n of names === 'all' ? all : names.split(',').filter(n => n !== '-')) {
