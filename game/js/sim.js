@@ -332,7 +332,7 @@ function newGame() {
   build('log', 11, 17, 0, 1); for (const [t, i, j] of [['plum', 12, 11], ['pine', 17, 11], ['rock', 18, 12], ['flowers', 12, 15], ['flowers', 16, 12], ['rock', 10, 20], ['maple', 18, 21]]) build(t, i, j, 0, 1);
   for (let j = 16; j < 30; j++) build('path', 14, j, 0, 1);
   const bao = mkPanda({ name: 'Bao', sex: 'f', age: 17, genes: { c: ['N', 'b'], patch: .8, ear: .5, chub: .8 }, trait: ['jedlik', 'druzny'] }); bao.from = 'původní stanice'; addPanda(bao, 2.2, 1.9);
-  const mo = mkPanda({ name: 'Moči', sex: 'm', age: 7, m: bao.id, genes: { c: ['b', 'N'], patch: .5, ear: .9, chub: .4 }, trait: ['hravy', 'odolny'] }); mo.needs.fun = 45; addPanda(mo, -2, 2.4); bao.needs.food = 45; bao.aff[mo.id] = mo.aff[bao.id] = 80; newOffers();
+  const mo = mkPanda({ name: 'Moči', sex: 'm', age: 7, m: bao.id, genes: { c: ['b', 'N'], patch: .5, ear: .9, chub: .4 }, trait: ['hravy', 'odolny'] }); mo.needs.fun = 45; addPanda(mo, -.6, 3.3); bao.needs.food = 45; bao.aff[mo.id] = mo.aff[bao.id] = 80; newOffers();
 }
 const saveGame = () => { S.saved = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } return S; };
 function loadGame(d) { if (!d || d.v !== 1 || !d.pandas) return false; S = d; migrate(); ACT.clear(); keepers = []; visitors = []; rebuildOcc(); assignHomes(); return true; }
